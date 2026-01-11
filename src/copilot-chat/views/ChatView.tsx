@@ -24,7 +24,7 @@ export default class ChatView extends ItemView {
 	}
 
 	getIcon(): string {
-		return "bot-message-square";
+		return "bot";
 	}
 
 	getTitle(): string {

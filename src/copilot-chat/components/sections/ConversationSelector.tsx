@@ -2,6 +2,7 @@ import React from "react";
 import { concat, cx } from "../../../utils/style";
 import { useCopilotStore } from "../../store/store";
 import { usePlugin } from "../../hooks/usePlugin";
+import { ObsidianIcon } from "../atoms/ObsidianIcon";
 
 const BASE_CLASSNAME = "copilot-chat-conversation-selector";
 
@@ -166,22 +167,7 @@ const ConversationSelector: React.FC<ConversationSelectorProps> = ({
 									}
 									title="Delete conversation"
 								>
-									<svg
-										xmlns="http://www.w3.org/2000/svg"
-										width="16"
-										height="16"
-										viewBox="0 0 24 24"
-										fill="none"
-										stroke="currentColor"
-										strokeWidth="2"
-										strokeLinecap="round"
-										strokeLinejoin="round"
-									>
-										<polyline points="3 6 5 6 21 6"></polyline>
-										<path d="m19 6-1 14H6L5 6"></path>
-										<path d="m10 11 0 6"></path>
-										<path d="m14 11 0 6"></path>
-									</svg>
+									<ObsidianIcon name="lucide-trash-2" />
 								</button>
 							</div>
 						))

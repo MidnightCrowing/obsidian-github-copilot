@@ -1,6 +1,5 @@
 import React, { useEffect } from "react";
 import MainLayout from "../layouts/MainLayout";
-import NoHistory from "./sections/NoHistory";
 import Header from "./sections/Header";
 import Input from "./sections/Input";
 import MessageList from "./sections/MessageList";
@@ -44,7 +43,7 @@ const Chat: React.FC = () => {
 		<MainLayout>
 			<Header />
 			{formattedMessages.length === 0 ? (
-				<NoHistory />
+				<span style={{ flexGrow: 1 }} />
 			) : (
 				<MessageList messages={formattedMessages} />
 			)}

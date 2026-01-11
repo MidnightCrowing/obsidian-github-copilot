@@ -32,6 +32,13 @@ const ChatMessage: React.FC<MessageProps> = (props) => {
 	const plugin = usePlugin();
 	const [isCopied, setIsCopied] = React.useState(false);
 
+	// Collapse state (same behavior as UserMessage)
+	const [isCollapsed, setIsCollapsed] = React.useState<boolean>(false);
+	const [contentHeight, setContentHeight] = React.useState<number>(0);
+
+	const collapsibleRef = React.useRef<HTMLDivElement>(null);
+	const [animatedHeight, setAnimatedHeight] = React.useState<number>(0);
+
 	const isDarkTheme = useMemo(() => {
 		return document.body.classList.contains("theme-dark");
 	}, [plugin?.app]);
@@ -50,8 +57,52 @@ const ChatMessage: React.FC<MessageProps> = (props) => {
 			});
 	};
 
+	// Measure content height and handle collapse logic similar to UserMessage
+	React.useLayoutEffect(() => {
+		const wrapper = collapsibleRef.current;
+		if (!wrapper) return;
+		const content = wrapper.querySelector(
+			`.${BASE_CLASSNAME}-message`,
+		) as HTMLElement | null;
+		if (!content) return;
+
+		let full = content.scrollHeight;
+		if (showRaw) {
+			const children = Array.from(content.children) as HTMLElement[];
+			full = children.reduce((sum, el) => {
+				const rectH = el.offsetHeight;
+				const cs = window.getComputedStyle(el);
+				const mt = parseFloat(cs.marginTop || "0");
+				const mb = parseFloat(cs.marginBottom || "0");
+				return sum + rectH + mt + mb;
+			}, 0);
+		}
+		setContentHeight(full);
+		const collapsed = Math.min(full, 100);
+		const target = isCollapsed ? collapsed : full;
+		setAnimatedHeight(target);
+
+		if (full <= 100 && isCollapsed) {
+			setIsCollapsed(false);
+		}
+	}, [isCollapsed, message, showRaw]);
+
+	// When collapsed, if horizontal scroll exists, scroll back to the left
+	React.useEffect(() => {
+		const wrapper = collapsibleRef.current;
+		if (!wrapper) return;
+		const content = wrapper.querySelector(
+			`.${BASE_CLASSNAME}-message`,
+		) as HTMLElement | null;
+		if (!content) return;
+		if (isCollapsed && content.scrollLeft > 0) {
+			content.scrollTo({ left: 0, behavior: "smooth" });
+		}
+	}, [isCollapsed]);
+
 	return (
 		<div
+<<<<<<< Updated upstream
 			className={cx(concat(BASE_CLASSNAME, "container"), className || "")}
 		>
 			<div className={concat(BASE_CLASSNAME, "info")}>
@@ -60,12 +111,40 @@ const ChatMessage: React.FC<MessageProps> = (props) => {
 					dangerouslySetInnerHTML={{ __html: icon }}
 				/>
 				<div className={concat(BASE_CLASSNAME, "name")}>{name}</div>
+=======
+			ref={collapsibleRef}
+			className={cx(
+				concat(BASE_CLASSNAME, "container"),
+				concat(BASE_CLASSNAME, "assistant"),
+				contentHeight > 100
+					? concat(BASE_CLASSNAME, "collapsible")
+					: "",
+				isCollapsed ? concat(BASE_CLASSNAME, "collapsed") : "",
+				className || "",
+			)}
+		>
+			<ChatMessageContent
+				message={message}
+				isDarkTheme={isDarkTheme}
+				showRaw={showRaw}
+				onClick={isCollapsed ? () => setIsCollapsed(false) : undefined}
+				style={
+					contentHeight > 100 ? { height: animatedHeight } : undefined
+				}
+			/>
+			{linkedNotes && linkedNotes.length > 0 && (
+				<LinkedNotes notes={linkedNotes} />
+			)}
+			<div className={concat(BASE_CLASSNAME, "actions")}>
+				{/* actions moved to bottom */}
+>>>>>>> Stashed changes
 				<button
 					className={concat(BASE_CLASSNAME, "copy-button")}
 					onClick={handleCopyMessage}
 					title={isCopied ? "Copied!" : "Copy message"}
 					aria-label={isCopied ? "Copied!" : "Copy message"}
 				>
+<<<<<<< Updated upstream
 					{isCopied ? (
 						<svg
 							xmlns="http://www.w3.org/2000/svg"
@@ -102,6 +181,163 @@ const ChatMessage: React.FC<MessageProps> = (props) => {
 							></rect>
 							<path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
 						</svg>
+=======
+					<ObsidianIcon
+						name={isCopied ? "lucide-check" : "lucide-copy"}
+					/>
+				</button>
+				<button
+					className={concat(BASE_CLASSNAME, "switch-button")}
+					onClick={() => setShowRaw((v) => !v)}
+					aria-label={
+						showRaw ? "Switch to rendered" : "Switch to source"
+					}
+				>
+					<ObsidianIcon
+						name={showRaw ? "lucide-book-open" : "lucide-code-xml"}
+					/>
+				</button>
+				<button
+					className={concat(BASE_CLASSNAME, "delete-button")}
+					onClick={handleDelete}
+					aria-label="Delete message"
+				>
+					<ObsidianIcon name="lucide-trash-2" />
+				</button>
+				<button
+					className={concat(BASE_CLASSNAME, "retry-button")}
+					onClick={handleRetry}
+					aria-label="Retry"
+				>
+					<ObsidianIcon name="lucide-rotate-cw" />
+				</button>
+				{contentHeight > 100 && (
+					<button
+						className={cx(
+							concat(BASE_CLASSNAME, "toggle-button"),
+							isCollapsed
+								? concat(BASE_CLASSNAME, "collapsed")
+								: "",
+						)}
+						onClick={() => setIsCollapsed((c) => !c)}
+						aria-label={
+							isCollapsed ? "Expand message" : "Collapse message"
+						}
+						style={{ marginLeft: "auto" }}
+					>
+						<ObsidianIcon name="lucide-chevron-down" />
+					</button>
+				)}
+			</div>
+		</div>
+	);
+};
+
+// Visual wrapper: User messages
+export const UserMessage: React.FC<MessageProps> = (props) => {
+	const { className, message, linkedNotes, messageId, onCopy, onDelete } =
+		props;
+	const plugin = usePlugin();
+	const [isCopied, setIsCopied] = React.useState(false);
+	const [showRaw, setShowRaw] = React.useState(false);
+	const [isCollapsed, setIsCollapsed] = React.useState<boolean>(true);
+	const [contentHeight, setContentHeight] = React.useState<number>(0);
+
+	const collapsibleRef = React.useRef<HTMLDivElement>(null);
+	const [animatedHeight, setAnimatedHeight] = React.useState<number>(0);
+
+	React.useLayoutEffect(() => {
+		const wrapper = collapsibleRef.current;
+		if (!wrapper) return;
+		const content = wrapper.querySelector(
+			`.${BASE_CLASSNAME}-message`,
+		) as HTMLElement | null;
+		if (!content) return;
+
+		// Expanded height equals real content height; collapsed is min(full, 100px)
+		let full = content.scrollHeight;
+		if (showRaw) {
+			// In source mode, use the sum of all child element heights (including margins)
+			const children = Array.from(content.children) as HTMLElement[];
+			full = children.reduce((sum, el) => {
+				const rectH = el.offsetHeight;
+				const cs = window.getComputedStyle(el);
+				const mt = parseFloat(cs.marginTop || "0");
+				const mb = parseFloat(cs.marginBottom || "0");
+				return sum + rectH + mt + mb;
+			}, 0);
+		}
+		setContentHeight(full);
+		const collapsed = Math.min(full, 100);
+		const target = isCollapsed ? collapsed : full;
+		setAnimatedHeight(target);
+
+		// If content height is not greater than 100px, do not collapse
+		if (full <= 100 && isCollapsed) {
+			setIsCollapsed(false);
+		}
+	}, [isCollapsed, message, showRaw]);
+
+	// When collapsed, if horizontal scroll exists, scroll back to the left
+	React.useEffect(() => {
+		const wrapper = collapsibleRef.current;
+		if (!wrapper) return;
+		const content = wrapper.querySelector(
+			`.${BASE_CLASSNAME}-message`,
+		) as HTMLElement | null;
+		if (!content) return;
+		if (isCollapsed && content.scrollLeft > 0) {
+			content.scrollTo({ left: 0, behavior: "smooth" });
+		}
+	}, [isCollapsed]);
+
+	const isDarkTheme = useMemo(() => {
+		return document.body.classList.contains("theme-dark");
+	}, [plugin?.app]);
+
+	const handleCopyMessage = () => {
+		navigator.clipboard
+			.writeText(message)
+			.then(() => {
+				setIsCopied(true);
+				setTimeout(() => setIsCopied(false), 2000);
+			})
+			.catch((err) => console.error("Failed to copy message: ", err));
+		onCopy?.(messageId, message);
+	};
+
+	const handleDelete = () => {
+		onDelete?.(messageId);
+	};
+
+	return (
+		<div
+			ref={collapsibleRef}
+			className={cx(
+				concat(BASE_CLASSNAME, "container"),
+				concat(BASE_CLASSNAME, "user"),
+				contentHeight > 100
+					? concat(BASE_CLASSNAME, "collapsible")
+					: "",
+				isCollapsed ? concat(BASE_CLASSNAME, "collapsed") : "",
+				className || "",
+			)}
+		>
+			<ChatMessageContent
+				message={message}
+				isDarkTheme={isDarkTheme}
+				showRaw={showRaw}
+				onClick={isCollapsed ? () => setIsCollapsed(false) : undefined}
+				style={
+					contentHeight > 100 ? { height: animatedHeight } : undefined
+				}
+			/>
+			{contentHeight > 100 && (
+				<button
+					className={cx(
+						concat(BASE_CLASSNAME, "toggle-button"),
+						isCollapsed ? concat(BASE_CLASSNAME, "collapsed") : "",
+>>>>>>> Stashed changes
 					)}
 				</button>
 			</div>

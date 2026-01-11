@@ -1,0 +1,924 @@
+/* ----------------------------
+   Utilities & Animations
+   ---------------------------- */
+@keyframes spin {
+	0% {
+		transform: rotate(0deg);
+	}
+	100% {
+		transform: rotate(360deg);
+	}
+}
+
+/* ----------------------------
+   Status Bar Items
+   ---------------------------- */
+.copilot-status-bar-item {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+
+	& svg {
+		width: 18px;
+		height: 18px;
+	}
+}
+
+.copilot-status-bar-loading-item {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 18px;
+	height: 18px;
+	animation: spin 1s linear infinite;
+}
+
+/* ----------------------------
+   Inline Suggestions
+   ---------------------------- */
+.copilot-inline-suggestion {
+	opacity: 0.4;
+	position: relative;
+}
+
+.copilot-inline-suggestion-box {
+	position: absolute;
+	left: 0;
+	z-index: 1000;
+	background: var(--background-primary);
+	border: 1px solid var(--background-modifier-border);
+	border-radius: 4px;
+	box-shadow: 0 0 0 1px var(--background-modifier-border);
+	padding: 0.3rem 0.5rem;
+	font-size: 0.9rem;
+	line-height: 1.5;
+	color: var(--text-primary);
+	min-width: 50px;
+	max-width: 70px;
+
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	align-items: center;
+}
+
+/* ----------------------------
+   Settings Panel
+   ---------------------------- */
+.copilot-settings-note,
+.copilot-settings-warning {
+	font-size: 0.9rem;
+	color: var(--text-muted);
+	padding-top: 0;
+	margin-top: 0;
+}
+
+.copilot-settings-warning {
+	border: 1px solid var(--color-yellow);
+	background-color: var(--background-modifier-form-field);
+	border-radius: 4px;
+	padding: 12px 16px;
+	margin: 10px 0 16px;
+}
+
+.copilot-settings-hotkeys-container {
+	padding: 0.75em 0;
+	border-top: 1px solid var(--background-modifier-border);
+	display: flex;
+	flex-direction: column;
+
+	.setting-item {
+		border-top: none !important;
+	}
+}
+
+.copilot-settings-save-button {
+	width: fit-content;
+	align-self: flex-end;
+}
+
+.copilot-settings-item-control {
+	position: relative;
+}
+
+.copilot-settings-suggestion-container {
+	top: 120%;
+}
+
+.copilot-settings-suggestion-item:hover,
+.copilot-settings-suggestion-item-active {
+	background: var(--background-modifier-border);
+}
+
+.copilot-settings-exclude-item {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	margin-bottom: 0.5rem;
+	cursor: pointer;
+}
+
+.copilot-settings-exclude-item-remove {
+	font-size: 1.2rem;
+}
+
+/* ----------------------------
+   Copilot Chat (container + subcomponents)
+   ---------------------------- */
+.copilot-big-icon > svg {
+	width: 50px;
+	height: 50px;
+}
+
+.copilot-chat-title,
+.copilot-chat-subtitle {
+	margin-top: 0;
+	text-align: center;
+}
+
+.copilot-chat-container * {
+	user-select: text;
+}
+
+.copilot-chat-container {
+	width: 100%;
+	height: 100%;
+	display: flex;
+	flex-direction: column;
+	padding-bottom: 5px;
+
+	/* auth / empty states */
+	.copilot-chat-auth-container,
+	.copilot-chat-no-history-container {
+		display: flex;
+		flex-direction: column;
+		justify-content: center;
+		align-items: center;
+		height: 100%;
+		width: 100%;
+	}
+
+	.copilot-chat-auth-code {
+		display: flex;
+		flex-direction: column;
+		justify-content: center;
+		align-items: center;
+		gap: 10px;
+		margin-top: 10px;
+	}
+
+	.copilot-chat-auth-code-actions {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		align-items: center;
+		gap: 10px;
+	}
+
+	/* message list */
+	.copilot-chat-message-list-container {
+		flex: 1;
+		overflow-x: hidden;
+		overflow-y: auto;
+		padding: 10px 0;
+		display: flex;
+		flex-direction: column;
+		gap: 24px;
+	}
+
+	.copilot-chat-message-container {
+		display: flex;
+		flex-direction: column;
+		gap: 5px;
+	}
+
+	/* message icon/name/actions (shared) */
+	.copilot-chat-message-icon {
+		border-radius: 50%;
+		border: 1px solid var(--background-modifier-border);
+		display: flex;
+		justify-content: center;
+		align-items: center;
+		padding: 4px;
+		margin-right: 5px;
+
+		> svg {
+			width: 20px;
+			height: 20px;
+		}
+	}
+
+	.copilot-chat-message-name {
+		flex-grow: 1;
+	}
+
+	/* unified actions styles used in multiple places */
+	.copilot-chat-message-actions {
+		margin-top: 4px;
+		display: flex;
+		gap: 6px;
+		flex-direction: row;
+		justify-content: flex-start;
+		align-items: center;
+		position: relative;
+	}
+
+	/* override for user message actions alignment */
+	.copilot-chat-message-user .copilot-chat-message-actions {
+		justify-content: flex-end;
+	}
+
+	.copilot-chat-message-container
+	.copilot-chat-message-actions
+	button:not(.clickable-icon) {
+		background: none;
+		border: none;
+		box-shadow: none;
+		color: var(--text-muted);
+		padding: 4px;
+		border-radius: 4px;
+		cursor: pointer;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+	}
+
+	.copilot-chat-message-container
+	.copilot-chat-message-actions
+	button:not(.clickable-icon):hover {
+		color: var(--text-normal);
+		background: var(--background-modifier-hover);
+	}
+
+	.copilot-chat-message-copy-button {
+		&.copied,
+		&[title="Copied!"] {
+			color: var(--text-accent);
+			background: var(--background-modifier-success-hover, var(--background-modifier-hover));
+			opacity: 1;
+		}
+
+		&:hover {
+			opacity: 1;
+			background-color: var(--background-modifier-hover);
+			color: var(--text-normal);
+		}
+	}
+
+	/* region input area */
+	.copilot-chat-input-container {
+		display: flex;
+		flex-direction: column;
+		gap: 1px;
+		width: 100%;
+		background: var(--background-modifier-form-field);
+		border: 1px solid var(--background-modifier-border);
+		border-radius: 8px;
+		padding: 5px 10px;
+		margin-top: 8px;
+	}
+
+	.copilot-chat-input-attachments-bar {
+		display: flex;
+		flex-direction: row;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 5px;
+		margin-bottom: 5px;
+	}
+
+	.copilot-chat-input-attach-button {
+		--icon-size: 1.2em;
+		aspect-ratio: 1 / 1;
+		height: 1.6em;
+		border: 1px solid var(--background-modifier-border);
+		box-shadow: none;
+		cursor: pointer;
+	}
+
+	.copilot-chat-input-attachment-tag {
+		border: 1px solid var(--background-modifier-border);
+		border-radius: 4px;
+		padding: 2px 6px;
+		font-size: 0.85em;
+		transition: background-color 0.15s ease,
+		color 0.15s ease,
+		border-color 0.15s ease;
+		display: flex;
+		align-items: center;
+		gap: 2px;
+		cursor: pointer;
+		user-select: none;
+
+		&:hover {
+			background-color: var(--background-modifier-hover);
+			border-color: var(--interactive-accent);
+			color: var(--text-accent);
+
+			svg {
+				color: var(--text-accent);
+			}
+		}
+	}
+
+	button.copilot-chat-input-attachment-remove {
+		height: 1.2em;
+		aspect-ratio: 1 / 1;
+		padding: 0;
+		box-shadow: none;
+		cursor: pointer;
+
+		&:not(:hover) {
+			background: transparent;
+		}
+	}
+
+	.copilot-chat-input-input-container {
+		display: flex;
+		gap: 5px;
+		width: 100%;
+		position: relative;
+	}
+
+	.copilot-chat-input-input {
+		width: 100%;
+		padding: 0;
+		border: none !important;
+		background: transparent !important;
+		outline: none !important;
+		box-shadow: none !important;
+	}
+
+	.copilot-chat-input-actions-bar {
+		display: flex;
+		flex-direction: row;
+		justify-content: space-between;
+		align-items: center;
+	}
+
+	.copilot-chat-input-send-button {
+		box-shadow: none;
+		padding: 4px;
+	}
+
+	/* endregion */
+
+	/* region header */
+	.copilot-chat-header-container {
+		width: 100%;
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		padding-bottom: 5px;
+	}
+
+	.copilot-chat-header-title {
+		margin: 0;
+	}
+
+	.copilot-chat-header-actions {
+		display: flex;
+		gap: 1px;
+	}
+
+	.copilot-chat-header-action-button {
+		background: none;
+		border: none;
+		color: var(--text-muted);
+		cursor: pointer;
+		padding: 4px;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+
+		&:hover {
+			color: var(--text-normal);
+			background-color: var(--background-modifier-hover);
+		}
+	}
+
+	/* endregion */
+
+	/* region Model Selector */
+	.copilot-chat-model-selector-container {
+		position: relative;
+		display: inline-block;
+	}
+
+	.copilot-chat-model-selector-button:not(.clickable-icon) {
+		width: auto;
+		height: 2em;
+		max-width: 300px;
+		padding: 0px 5px;
+		display: inline-flex;
+		align-items: center;
+		gap: 2px;
+		box-shadow: none;
+	}
+
+	.copilot-chat-model-selector-menu {
+		position: absolute;
+		bottom: 100%;
+		left: -5px;
+		min-width: 100%;
+		z-index: 1000;
+		background: var(--background-primary);
+		border: 1px solid var(--background-modifier-border);
+		border-radius: 4px;
+		box-shadow: rgba(0, 0, 0, 0.1) 0px 4px 8px;
+		overflow: hidden;
+	}
+
+	.copilot-chat-model-selector-menu-item:not(.clickable-icon) {
+		display: block;
+		width: 100%;
+		text-align: left;
+		padding: 6px 8px;
+		border-radius: 0;
+		background: transparent;
+		cursor: pointer;
+		box-shadow: none;
+
+		&.copilot-chat-model-selector-menu-item-selected {
+			background: var(--background-secondary);
+		}
+
+		&:hover {
+			background: var(--background-modifier-hover);
+		}
+	}
+
+	/* endregion */
+
+	/* region Conversation Selector (modal) */
+	.copilot-chat-conversation-selector-overlay {
+		position: fixed;
+		top: 0;
+		left: 0;
+		right: 0;
+		bottom: 0;
+		background-color: rgba(0, 0, 0, 0.4);
+		z-index: 1000;
+		display: flex;
+		justify-content: center;
+		align-items: center;
+	}
+
+	.copilot-chat-conversation-selector-container {
+		background-color: var(--background-primary);
+		border-radius: 8px;
+		box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+		width: 90%;
+		max-width: 500px;
+		max-height: 80vh;
+		display: flex;
+		flex-direction: column;
+		overflow: hidden;
+	}
+
+	.copilot-chat-conversation-selector-header {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		padding: 12px 16px;
+		border-bottom: 1px solid var(--background-modifier-border);
+	}
+
+	.copilot-chat-conversation-selector-title {
+		margin: 0;
+		font-size: 1.2rem;
+	}
+
+	.copilot-chat-conversation-selector-close-button {
+		background: none;
+		border: none;
+		color: var(--text-muted);
+		font-size: 1.5rem;
+		cursor: pointer;
+		padding: 0 0 4px 0;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 24px;
+		height: 24px;
+	}
+
+	.copilot-chat-conversation-selector-close-button:hover {
+		color: var(--text-normal);
+	}
+
+	.copilot-chat-conversation-selector-list {
+		overflow-y: auto;
+		padding: 8px;
+		max-height: 60vh;
+	}
+
+	.copilot-chat-conversation-selector-item {
+		padding: 12px;
+		border-radius: 4px;
+		margin-bottom: 8px;
+		border: 1px solid transparent;
+		cursor: pointer;
+		transition: background-color 0.2s ease;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+
+		&:hover {
+			background-color: var(--background-modifier-hover);
+		}
+
+		&.copilot-chat-conversation-selector-item-active {
+			background-color: var(--background-secondary);
+			border-color: var(--interactive-accent);
+		}
+
+		.copilot-chat-conversation-selector-item-content {
+			flex: 1;
+			min-width: 0;
+		}
+
+		.copilot-chat-conversation-selector-item-title {
+			font-weight: 500;
+			margin-bottom: 6px;
+			word-break: break-word;
+		}
+
+		.copilot-chat-conversation-selector-item-meta {
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+			font-size: 0.8rem;
+			color: var(--text-muted);
+		}
+
+		.copilot-chat-conversation-selector-item-model {
+			background-color: var(--background-secondary);
+			padding: 2px 6px;
+			border-radius: 4px;
+		}
+
+		.copilot-chat-conversation-selector-delete-button {
+			background: none;
+			border: none;
+			color: var(--text-muted);
+			cursor: pointer;
+			padding: 6px;
+			border-radius: 4px;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			opacity: 0;
+			transition: all 0.2s ease;
+			flex-shrink: 0;
+			margin-left: 8px;
+		}
+
+		&:hover .copilot-chat-conversation-selector-delete-button {
+			opacity: 1;
+		}
+
+		.copilot-chat-conversation-selector-delete-button:hover {
+			color: var(--text-accent-hover);
+			background-color: var(--background-modifier-hover);
+		}
+	}
+
+	.copilot-chat-conversation-selector-empty {
+		padding: 24px;
+		text-align: center;
+		color: var(--text-muted);
+	}
+
+	.copilot-chat-conversation-selector-header-actions {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+	}
+
+	.copilot-chat-conversation-selector-delete-all-button {
+		background: none;
+		border: 1px solid var(--background-modifier-border);
+		color: var(--text-muted);
+		cursor: pointer;
+		padding: 4px 8px;
+		border-radius: 4px;
+		font-size: 0.8rem;
+		transition: all 0.2s ease;
+
+		&:hover {
+			color: var(--text-accent-hover);
+			border-color: var(--text-accent-hover);
+			background-color: var(--background-modifier-hover);
+		}
+	}
+
+	/* endregion */
+
+	/* region File Suggestion (dropdown) */
+	.copilot-chat-file-suggestion-container {
+		position: absolute;
+		bottom: 100%;
+		background-color: var(--background-primary);
+		border: 1px solid var(--background-modifier-border);
+		border-radius: 4px;
+		box-shadow: 0px 5px 10px rgba(0, 0, 0, 0.1);
+		max-height: 300px;
+		width: calc(100% - 20px);
+		overflow-y: auto;
+		z-index: 1000;
+	}
+
+	.copilot-chat-file-suggestion-item {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 3px;
+		padding: 8px 10px;
+		cursor: pointer;
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		background-color: transparent;
+		border-top: 0.5px solid var(--background-modifier-border);
+		border-bottom: 0.5px solid var(--background-modifier-border);
+
+		&:hover {
+			background-color: var(--background-modifier-hover);
+		}
+
+		&.copilot-chat-file-suggestion-item-selected {
+			background-color: var(--background-secondary);
+		}
+
+		.copilot-chat-file-suggestion-item-name {
+			font-weight: 500;
+			flex-shrink: 1;
+		}
+
+		.copilot-chat-file-suggestion-item-path {
+			font-size: 0.8em;
+			color: var(--text-muted);
+			overflow: hidden;
+			text-overflow: ellipsis;
+			white-space: nowrap;
+		}
+	}
+
+	.copilot-chat-file-suggestion-no-results {
+		padding: 10px;
+		text-align: center;
+		color: var(--text-muted);
+	}
+
+	/* endregion */
+
+	/* region Message grouping and user message styles */
+	.copilot-chat-message-user {
+		position: relative;
+		margin-top: 10px;
+	}
+
+	.copilot-chat-message-message {
+		position: relative;
+		overflow-x: auto;
+		overflow-y: hidden;
+		transition: background-color 0.15s ease,
+		box-shadow 0.15s ease,
+		height 200ms ease;
+	}
+
+	.copilot-chat-message-user .copilot-chat-message-message {
+		background: var(--background-secondary);
+		border: 1px solid var(--background-modifier-border);
+		border-radius: 8px;
+		padding: 0 14px;
+		width: 90%;
+		margin-left: auto;
+		display: flex;
+		flex-direction: column;
+		gap: 8px;
+		overflow-x: auto;
+		overflow-y: hidden;
+		transition: background-color 0.15s ease,
+		box-shadow 0.15s ease,
+		height 200ms ease;
+	}
+
+	.copilot-chat-message-collapsed {
+		&.copilot-chat-message-assistant .copilot-chat-message-message {
+			background: var(--background-secondary);
+			border-radius: 4px;
+			padding: 0 5px;
+		}
+
+		.copilot-chat-message-message {
+			overflow-x: hidden;
+			cursor: pointer;
+
+			&:after {
+				content: "";
+				position: absolute;
+				left: 0;
+				right: 0;
+				bottom: 0;
+				height: 2.2em;
+				background: linear-gradient(to bottom, rgba(0, 0, 0, 0), var(--background-secondary));
+				pointer-events: none;
+			}
+
+			&:hover {
+				background: var(--background-modifier-hover);
+			}
+		}
+	}
+
+	/* endregion */
+
+	/* region message expand/collapse toggle */
+	.copilot-chat-message-user .copilot-chat-message-toggle-button {
+		position: absolute;
+		top: 4px;
+		right: 4px;
+	}
+
+	.copilot-chat-message-toggle-button {
+		background: transparent;
+		border: none;
+		box-shadow: none;
+		color: var(--text-muted);
+		padding: 2px;
+		border-radius: 4px;
+		cursor: pointer;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		transition: background-color 0.15s ease,
+		color 0.15s ease,
+		opacity 0.15s ease;
+		opacity: 0.7;
+
+		&:hover {
+			color: var(--text-normal);
+			opacity: 1;
+		}
+
+		svg {
+			transform: rotate(180deg);
+			transition: transform 0.2s ease;
+		}
+
+		&.copilot-chat-message-collapsed svg {
+			transform: rotate(0deg);
+		}
+	}
+
+	/* endregion */
+
+	/* region Linked notes */
+	.copilot-chat-message-linked-notes-list {
+		margin-top: 4px;
+		display: flex;
+		flex-direction: row;
+		flex-wrap: wrap;
+		justify-content: flex-start;
+		gap: 5px;
+	}
+
+	.copilot-chat-message-user .copilot-chat-message-linked-notes-list {
+		margin-left: auto;
+		justify-content: flex-end;
+	}
+
+	.copilot-chat-message-linked-note {
+		color: var(--text-accent);
+		background-color: var(--background-secondary);
+		border: 1px solid var(--background-modifier-border);
+		border-radius: 4px;
+		padding: 2px 6px;
+		font-size: 0.85em;
+		cursor: pointer;
+		transition: background-color 0.15s ease,
+		color 0.15s ease,
+		border-color 0.15s ease;
+
+		&.tag:hover {
+			background-color: var(--background-modifier-hover);
+			border-color: var(--interactive-accent);
+		}
+	}
+
+	/* endregion */
+
+	/* region Markdown formatting inside messages */
+	.copilot-chat-message {
+		line-height: 1.6;
+
+		h1, h2, h3, h4, h5, h6 {
+			margin-top: 1rem;
+			margin-bottom: 0.5rem;
+			font-weight: 600;
+		}
+
+		h1 {
+			font-size: 1.8rem;
+		}
+
+		h2 {
+			font-size: 1.5rem;
+		}
+
+		h3 {
+			font-size: 1.3rem;
+		}
+
+		p {
+			margin-bottom: 0.8rem;
+		}
+
+		ul, ol {
+			margin-left: 1.5rem;
+			margin-bottom: 0.8rem;
+		}
+
+		li {
+			margin-bottom: 0.3rem;
+		}
+
+		code {
+			background-color: var(--background-modifier-form-field);
+			padding: 0.2rem 0.4rem;
+			border-radius: 3px;
+			font-family: var(--font-monospace);
+			font-size: 0.85em;
+		}
+
+		pre {
+			border-radius: 4px;
+			padding: 0.5rem;
+			margin-bottom: 1rem;
+			overflow-x: auto;
+		}
+
+		pre code {
+			background-color: transparent;
+			padding: 0;
+			font-size: 0.9em;
+		}
+
+		blockquote {
+			border-left: 4px solid var(--text-muted);
+			padding-left: 1rem;
+			margin-left: 0;
+			margin-right: 0;
+			font-style: italic;
+			color: var(--text-muted);
+		}
+
+		img {
+			max-width: 100%;
+			height: auto;
+		}
+
+		table {
+			border-collapse: collapse;
+			margin: 1rem 0;
+			width: 100%;
+
+			th, td {
+				border: 1px solid var(--background-modifier-border);
+				padding: 0.4rem 0.8rem;
+			}
+
+			th {
+				background-color: var(--background-secondary);
+			}
+		}
+	}
+
+	/* endregion */
+}
+
+/* ----------------------------
+   Global Code / Theme adjustments
+   ---------------------------- */
+:root {
+	--code-background: var(--background-primary-alt);
+}
+
+/* unify theme pre background and text color behavior */
+.theme-dark .copilot-chat-message pre,
+.theme-light .copilot-chat-message pre {
+	--code-background: var(--background-primary-alt);
+	background-color: var(--code-background);
+	color: var(--text-normal);
+}
+
+/* ensure inner divs used in rendered code blocks inherit bg */
+.copilot-chat-message .theme-dark pre > div,
+.copilot-chat-message .theme-light pre > div,
+.copilot-chat-message pre > div {
+	margin: 0 !important;
+	padding: 0 !important;
+	background-color: var(--code-background) !important;
+}
