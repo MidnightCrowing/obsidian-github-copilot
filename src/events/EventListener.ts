@@ -26,6 +26,7 @@ class EventListener {
 			await this.plugin.copilotAgent
 				.getClient()
 				.openDocument(didOpenParams);
+
 			Cacher.getInstance().setCurrentFilePath(basePath, file?.path || "");
 		} catch (error) {
 			Logger.getInstance().error(`Error onFileOpen: ${error}`);

@@ -43,6 +43,7 @@ export type CopilotChatSettings = {
 export interface CopilotPluginSettings {
 	nodePath: string;
 	nodePathUpdatedToNode20: boolean;
+	nodePathUpdatedToNode22: boolean;
 	enabled: boolean;
 	hotkeys: Hotkeys;
 	suggestionDelay: number;
@@ -57,11 +58,13 @@ export interface CopilotPluginSettings {
 	systemPrompt: string;
 	invertEnterSendBehavior: boolean;
 	extraCACerts?: string;
+	enableMarkdownRendering: boolean;
 }
 
 export const DEFAULT_SETTINGS: CopilotPluginSettings = {
 	nodePath: "default",
 	nodePathUpdatedToNode20: false,
+	nodePathUpdatedToNode22: false,
 	enabled: true,
 	hotkeys: {
 		accept: "Tab",
@@ -92,6 +95,7 @@ export const DEFAULT_SETTINGS: CopilotPluginSettings = {
 		"You are GitHub Copilot, an AI assistant. You are helping the user with their tasks in Obsidian.",
 	invertEnterSendBehavior: false,
 	extraCACerts: "",
+	enableMarkdownRendering: true,
 };
 
 class CopilotPluginSettingTab extends PluginSettingTab {
@@ -128,7 +132,7 @@ class CopilotPluginSettingTab extends PluginSettingTab {
 		new Setting(containerEl)
 			.setName("Node binary path")
 			.setDesc(
-				"The path to your node binary (at least Node v20). This is used to run the copilot server.",
+				"The path to your node binary (at least Node v22). This is used to run the copilot server.",
 			)
 			.addText((text) =>
 				text
@@ -427,6 +431,20 @@ class CopilotPluginSettingTab extends PluginSettingTab {
 		});
 
 		new Setting(containerEl)
+			.setName("Enable markdown rendering")
+			.setDesc(
+				"Enable or disable markdown rendering in chat messages. When disabled, messages will be displayed as plain text with basic formatting.",
+			)
+			.addToggle((toggle) =>
+				toggle
+					.setValue(this.plugin.settings.enableMarkdownRendering)
+					.onChange(async (value) => {
+						this.plugin.settings.enableMarkdownRendering = value;
+						await this.saveSettings();
+					}),
+			);
+
+		new Setting(containerEl)
 			.setName("Invert Enter/Shift+Enter behavior")
 			.setDesc(
 				"When enabled, pressing Enter will create a new line and Shift+Enter will send the message. By default, Enter sends the message and Shift+Enter creates a new line.",
@@ -531,6 +549,7 @@ class CopilotPluginSettingTab extends PluginSettingTab {
 					if (!path) return false;
 					if (path) {
 						this.plugin.settings.nodePathUpdatedToNode20 = true;
+						this.plugin.settings.nodePathUpdatedToNode22 = true;
 						await this.saveSettings(false, false);
 					}
 					return true;

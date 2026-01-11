@@ -23,7 +23,7 @@ class CopilotAgent implements SettingsObserver {
 	constructor(plugin: CopilotPlugin) {
 		this.plugin = plugin;
 		this.agentPath = path.join(
-			Vault.getAgentInitializerPath(this.plugin.app, this.plugin.version),
+			Vault.getAgentPath(this.plugin.app, this.plugin.version),
 		);
 		this.plugin.settingsTab.registerObserver(this);
 	}
@@ -107,17 +107,20 @@ class CopilotAgent implements SettingsObserver {
 		this.agent.stdout.on("data", (data) => {
 			Logger.getInstance().log(`stdout: ${data}`);
 			if (data.toString().includes("NotSignedIn")) {
-				const json = Json.extractJsonObject(
-					data.toString(),
-				) as CopilotResponse;
-				if (json?.result?.status === "NotSignedIn") {
-					this.client.initiateSignIn().then((res) => {
-						new AuthModal(
-							this.plugin,
-							res.userCode,
-							res.verificationUri,
-						).open();
-					});
+				const jsonObjects = Json.splitJsonObjects(data.toString());
+				for (const jsonObjectString of jsonObjects) {
+					const json = Json.extractJsonObject(
+						jsonObjectString,
+					) as CopilotResponse;
+					if (json?.result?.status === "NotSignedIn") {
+						this.client.initiateSignIn().then((res) => {
+							new AuthModal(
+								this.plugin,
+								res.userCode,
+								res.verificationUri,
+							).open();
+						});
+					}
 				}
 			} else if (data.toString().includes("DocumentVersionMismatch")) {
 				Logger.getInstance().log("DocumentVersionMismatch");
@@ -142,8 +145,11 @@ class CopilotAgent implements SettingsObserver {
 		const res = await this.client.completion(params);
 		this.plugin.statusBar?.updateElement();
 
-		if (res && res.completions && res.completions.length > 0) {
-			const completions = res.completions.map((c) => c.displayText);
+		if (res && res.items && res.items.length > 0) {
+			const completions = res.items.map((c) => ({
+				insertText: c.insertText,
+				range: c.range,
+			}));
 			view.dispatch({
 				effects: [
 					InlineSuggestionEffect.of({
