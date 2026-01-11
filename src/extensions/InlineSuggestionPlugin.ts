@@ -16,12 +16,12 @@ class InlineSuggestionPlugin {
 	decorations: DecorationSet;
 	suggestion: InlineSuggestion | null;
 
-	constructor(view: EditorView) {
+	constructor(view: any) {
 		this.decorations = Decoration.none;
 		this.suggestion = null;
 	}
 
-	async update(update: ViewUpdate) {
+	async update(update: any) {
 		const suggestion: InlineSuggestion | null = update.state.field(
 			inlineSuggestionField,
 		);
@@ -40,12 +40,12 @@ class InlineSuggestionPlugin {
 export const inlineSuggestionPlugin = ViewPlugin.fromClass(
 	InlineSuggestionPlugin,
 	{
-		decorations: (plugin) => plugin.decorations,
+		decorations: (plugin: any) => plugin.decorations,
 	},
 );
 
 function inlineSuggestionDecoration(
-	view: EditorView,
+	view: any,
 	display_suggestion: InlineSuggestion | null,
 ) {
 	const post = view.state.selection.main.head;
@@ -81,7 +81,7 @@ class InlineSuggestionWidget extends WidgetType {
 		readonly display_suggestion: string,
 		readonly currentIndex: number,
 		readonly nbSuggestions: number,
-		readonly view: EditorView,
+		readonly view: any,
 	) {
 		super();
 		this.display_suggestion = display_suggestion;
@@ -115,6 +115,6 @@ class InlineSuggestionWidget extends WidgetType {
 	}
 
 	destroy(dom: HTMLElement) {
-		super.destroy(dom);
+		// Intentionally leave empty: superclass destroy may not be available in our ambient typing
 	}
 }

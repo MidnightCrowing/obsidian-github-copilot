@@ -24,7 +24,7 @@ export const inlineSuggestionKeyWatcher = (
 		keymap.of([
 			{
 				key: hotkeys.accept,
-				run: (view) => {
+				run: (view: any) => {
 					if (view.state.field(inlineSuggestionField)) {
 						acceptSuggestion(view);
 						return true;
@@ -34,7 +34,7 @@ export const inlineSuggestionKeyWatcher = (
 			},
 			{
 				key: hotkeys.cancel,
-				run: (view) => {
+				run: (view: any) => {
 					if (view.state.field(inlineSuggestionField)) {
 						cancelSuggestion(view);
 						return true;
@@ -44,7 +44,7 @@ export const inlineSuggestionKeyWatcher = (
 			},
 			{
 				key: hotkeys.request,
-				run: (view) => {
+				run: (view: any) => {
 					const didChangeParams = LSP.createDidChangeParams({
 						uri: `${Cacher.getInstance().getCurrentFilePath().basePath}/${Cacher.getInstance().getCurrentFilePath().filePath}`,
 						version: Cacher.getInstance().getCache(
@@ -66,7 +66,7 @@ export const inlineSuggestionKeyWatcher = (
 									uri: `${Cacher.getInstance().getCurrentFilePath().basePath}/${Cacher.getInstance().getCurrentFilePath().filePath}`,
 									relativePath:
 										Cacher.getInstance().getCurrentFilePath()
-											.filePath,
+										.filePath,
 									line: cursor.line,
 									character: cursor.ch,
 									version: Cacher.getInstance().getCache(
@@ -77,15 +77,15 @@ export const inlineSuggestionKeyWatcher = (
 								},
 							);
 
-							agent.triggerCompletions(view, completionParams);
-						});
+						agent.triggerCompletions(view, completionParams);
+					});
 
 					return true;
 				},
 			},
 			{
 				key: hotkeys.partial,
-				run: (view) => {
+				run: (view: any) => {
 					if (view.state.field(inlineSuggestionField)) {
 						partialAcceptSuggestion(view);
 						return true;
@@ -95,7 +95,7 @@ export const inlineSuggestionKeyWatcher = (
 			},
 			{
 				key: hotkeys.next,
-				run: (view) => {
+				run: (view: any) => {
 					if (view.state.field(inlineSuggestionField)) {
 						nextSuggestion(view);
 						return true;

@@ -1,13 +1,12 @@
 import React, { useMemo } from "react";
+import { concat, cx } from "../../../utils/style";
 import ReactMarkdown from "react-markdown";
-import remarkGfm from "remark-gfm";
 import { Prism as SyntaxHighlighter } from "react-syntax-highlighter";
 import { vscDarkPlus } from "react-syntax-highlighter/dist/esm/styles/prism";
 import { oneLight } from "react-syntax-highlighter/dist/esm/styles/prism";
-
-import { concat, cx } from "../../../utils/style";
 import { usePlugin } from "../../hooks/usePlugin";
-import MermaidDiagram from "./MermaidDiagram";
+import { LinkedNotes } from "./LinkedNotes";
+import { ObsidianIcon } from "./ObsidianIcon";
 
 const BASE_CLASSNAME = "copilot-chat-message";
 
@@ -16,6 +15,10 @@ export interface MessageProps {
 	icon: string;
 	name: string;
 	message: string;
+	messageId?: string | number;
+	onCopy?: (messageId?: string | number, content?: string) => void;
+	onDelete?: (messageId?: string | number) => void;
+	onRetry?: (messageId?: string | number) => void;
 	linkedNotes?: {
 		path: string;
 		filename: string;
@@ -30,13 +33,97 @@ interface CodeProps {
 	children?: React.ReactNode;
 }
 
-const ChatMessage: React.FC<MessageProps> = (props) => {
-	const { className, icon, name, message, linkedNotes } = props;
+// Workaround: cast the imported SyntaxHighlighter to a React component type
+const PrismSyntaxHighlighter = (SyntaxHighlighter as unknown) as React.ComponentType<any>;
+
+// Build component mappings for ReactMarkdown
+const getMarkdownComponents = (isDarkTheme: boolean) => {
+	const themeClass = `theme-${isDarkTheme ? "dark" : "light"}`;
+	const codeStyle = isDarkTheme
+		? vscDarkPlus
+		: (oneLight as Record<string, React.CSSProperties>);
+
+	const CodeBlock = ({
+		className,
+		inline,
+		children,
+		...props
+	}: CodeProps) => {
+		const match = className?.match(/language-(\w+)/);
+
+		if (!inline && match) {
+			return (
+				<PrismSyntaxHighlighter
+					language={match[1]}
+					style={codeStyle}
+					PreTag="div"
+					className={themeClass}
+					customStyle={{
+						background: "var(--code-background)",
+						borderRadius: "4px",
+					}}
+					{...props}
+				>
+					{String(children || "").replace(/\n$/, "")}
+				</PrismSyntaxHighlighter>
+			);
+		}
+
+		return (
+			<code className={className} {...props}>
+				{children}
+			</code>
+		);
+	};
+
+	return {
+		p: ({ children }: { children?: React.ReactNode }) => <p>{children}</p>,
+		code: CodeBlock,
+	};
+};
+
+// Shared inner render: text, code highlighting, and linked notes
+const ChatMessageContent: React.FC<{
+	message: string;
+	isDarkTheme: boolean;
+	showRaw: boolean;
+	onClick?: React.MouseEventHandler<HTMLDivElement>;
+	style?: React.CSSProperties;
+}> = ({ message, isDarkTheme, onClick, style, showRaw }) => {
+	return (
+		<div
+			className={concat(BASE_CLASSNAME, "message")}
+			onClick={onClick}
+			style={style}
+		>
+			{showRaw ? (
+				<p>{message}</p>
+			) : (
+				<ReactMarkdown components={getMarkdownComponents(isDarkTheme)}>
+					{message}
+				</ReactMarkdown>
+			)}
+		</div>
+	);
+};
+
+// Visual wrapper: Copilot messages
+export const CopilotMessage: React.FC<MessageProps> = (props) => {
+	const {
+		className,
+		message,
+		linkedNotes,
+		messageId,
+		onCopy,
+		onDelete,
+		onRetry,
+	} = props;
 	const plugin = usePlugin();
 	const [isCopied, setIsCopied] = React.useState(false);
+	const [showRaw, setShowRaw] = React.useState(false);
 
 	// Collapse state (same behavior as UserMessage)
-	const [isCollapsed, setIsCollapsed] = React.useState<boolean>(false);
+	const [isCollapsed, setIsCollapsed] = React.useState<boolean>(true);
 	const [contentHeight, setContentHeight] = React.useState<number>(0);
 
 	const collapsibleRef = React.useRef<HTMLDivElement>(null);
@@ -46,20 +133,23 @@ const ChatMessage: React.FC<MessageProps> = (props) => {
 		return document.body.classList.contains("theme-dark");
 	}, [plugin?.app]);
 
-	const isMarkdownEnabled = plugin?.settings?.enableMarkdownRendering ?? true;
-
 	const handleCopyMessage = () => {
 		navigator.clipboard
 			.writeText(message)
 			.then(() => {
 				setIsCopied(true);
-				setTimeout(() => {
-					setIsCopied(false);
-				}, 2000);
+				setTimeout(() => setIsCopied(false), 2000);
 			})
-			.catch((err) => {
-				console.error("Failed to copy message: ", err);
-			});
+			.catch((err) => console.error("Failed to copy message: ", err));
+		onCopy?.(messageId, message);
+	};
+
+	const handleDelete = () => {
+		onDelete?.(messageId);
+	};
+
+	const handleRetry = () => {
+		onRetry?.(messageId);
 	};
 
 	// Measure content height and handle collapse logic similar to UserMessage
@@ -107,16 +197,6 @@ const ChatMessage: React.FC<MessageProps> = (props) => {
 
 	return (
 		<div
-<<<<<<< Updated upstream
-			className={cx(concat(BASE_CLASSNAME, "container"), className || "")}
-		>
-			<div className={concat(BASE_CLASSNAME, "info")}>
-				<div
-					className={concat(BASE_CLASSNAME, "icon")}
-					dangerouslySetInnerHTML={{ __html: icon }}
-				/>
-				<div className={concat(BASE_CLASSNAME, "name")}>{name}</div>
-=======
 			ref={collapsibleRef}
 			className={cx(
 				concat(BASE_CLASSNAME, "container"),
@@ -142,51 +222,11 @@ const ChatMessage: React.FC<MessageProps> = (props) => {
 			)}
 			<div className={concat(BASE_CLASSNAME, "actions")}>
 				{/* actions moved to bottom */}
->>>>>>> Stashed changes
 				<button
 					className={concat(BASE_CLASSNAME, "copy-button")}
 					onClick={handleCopyMessage}
-					title={isCopied ? "Copied!" : "Copy message"}
 					aria-label={isCopied ? "Copied!" : "Copy message"}
 				>
-<<<<<<< Updated upstream
-					{isCopied ? (
-						<svg
-							xmlns="http://www.w3.org/2000/svg"
-							width="16"
-							height="16"
-							viewBox="0 0 24 24"
-							fill="none"
-							stroke="currentColor"
-							strokeWidth="2"
-							strokeLinecap="round"
-							strokeLinejoin="round"
-						>
-							<polyline points="20 6 9 17 4 12"></polyline>
-						</svg>
-					) : (
-						<svg
-							xmlns="http://www.w3.org/2000/svg"
-							width="16"
-							height="16"
-							viewBox="0 0 24 24"
-							fill="none"
-							stroke="currentColor"
-							strokeWidth="2"
-							strokeLinecap="round"
-							strokeLinejoin="round"
-						>
-							<rect
-								x="9"
-								y="9"
-								width="13"
-								height="13"
-								rx="2"
-								ry="2"
-							></rect>
-							<path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-						</svg>
-=======
 					<ObsidianIcon
 						name={isCopied ? "lucide-check" : "lucide-copy"}
 					/>
@@ -342,134 +382,50 @@ export const UserMessage: React.FC<MessageProps> = (props) => {
 					className={cx(
 						concat(BASE_CLASSNAME, "toggle-button"),
 						isCollapsed ? concat(BASE_CLASSNAME, "collapsed") : "",
->>>>>>> Stashed changes
 					)}
+					onClick={() => setIsCollapsed((c) => !c)}
+					aria-label={
+						isCollapsed ? "Expand message" : "Collapse message"
+					}
+				>
+					<ObsidianIcon name="lucide-chevron-down" />
 				</button>
-			</div>
-			<div className={concat(BASE_CLASSNAME, "message")}>
-				{isMarkdownEnabled ? (
-					<ReactMarkdown
-						remarkPlugins={[remarkGfm]}
-						components={{
-							p({ children }) {
-								return (
-									<p style={{ whiteSpace: "pre-wrap" }}>
-										{children}
-									</p>
-								);
-							},
-							code({
-								className,
-								inline,
-								children,
-								...props
-							}: CodeProps) {
-								const match = /language-(\w+)/.exec(
-									className || "",
-								);
-								const language = match ? match[1] : "";
-								const codeContent = String(
-									children || "",
-								).replace(/\n$/, "");
+			)}
 
-								// Handle Mermaid diagrams
-								if (
-									!inline &&
-									(language === "mermaid" ||
-										language === "mmd")
-								) {
-									return (
-										<MermaidDiagram
-											chart={codeContent}
-											isDarkTheme={isDarkTheme}
-										/>
-									);
-								}
+			{linkedNotes && linkedNotes.length > 0 && (
+				<LinkedNotes notes={linkedNotes} />
+			)}
 
-								// Handle other code blocks with syntax highlighting
-								return !inline && match ? (
-									<SyntaxHighlighter
-										language={language}
-										style={
-											isDarkTheme
-												? vscDarkPlus
-												: (oneLight as Record<
-														string,
-														React.CSSProperties
-													>)
-										}
-										PreTag="div"
-										className={`theme-${
-											isDarkTheme ? "dark" : "light"
-										}`}
-										customStyle={{
-											background:
-												"var(--code-background)",
-											borderRadius: "4px",
-										}}
-										{...props}
-									>
-										{codeContent}
-									</SyntaxHighlighter>
-								) : (
-									<code className={className} {...props}>
-										{children}
-									</code>
-								);
-							},
-						}}
-					>
-						{message}
-					</ReactMarkdown>
-				) : (
-					<div
-						className={concat(BASE_CLASSNAME, "plain-text")}
-						style={{ whiteSpace: "pre-wrap" }}
-					>
-						{message}
-					</div>
-				)}
-
-				{linkedNotes && linkedNotes.length > 0 && (
-					<div className={concat(BASE_CLASSNAME, "linked-notes")}>
-						<div
-							className={concat(
-								BASE_CLASSNAME,
-								"linked-notes-title",
-							)}
-						>
-							Linked Notes:
-						</div>
-						<div
-							className={concat(
-								BASE_CLASSNAME,
-								"linked-notes-list",
-							)}
-						>
-							{linkedNotes.map((note, index) => (
-								<div
-									key={index}
-									className={concat(
-										BASE_CLASSNAME,
-										"linked-note",
-									)}
-								>
-									<span
-										className={concat(
-											BASE_CLASSNAME,
-											"linked-note-filename",
-										)}
-									>
-										[[{note.filename}]]
-									</span>
-								</div>
-							))}
-						</div>
-					</div>
-				)}
+			<div className={concat(BASE_CLASSNAME, "actions")}>
+				{/* actions moved below for user */}
+				<button
+					className={concat(BASE_CLASSNAME, "copy-button")}
+					onClick={handleCopyMessage}
+					aria-label={isCopied ? "Copied!" : "Copy message"}
+				>
+					<ObsidianIcon
+						name={isCopied ? "lucide-check" : "lucide-copy"}
+					/>
+				</button>
+				<button
+					className={concat(BASE_CLASSNAME, "switch-button")}
+					onClick={() => setShowRaw((v) => !v)}
+					aria-label={
+						showRaw ? "Switch to rendered" : "Switch to source"
+					}
+				>
+					<ObsidianIcon
+						name={showRaw ? "lucide-book-open" : "lucide-code-xml"}
+					/>
+				</button>
+				<button
+					className={concat(BASE_CLASSNAME, "delete-button")}
+					onClick={handleDelete}
+					aria-label="Delete message"
+				>
+					<ObsidianIcon name="lucide-trash-2" />
+				</button>
 			</div>
 		</div>
 	);
 };
-
-export default ChatMessage;

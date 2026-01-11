@@ -4,8 +4,8 @@
 	"description": "Implement GitHub Copilot services (suggestion and chat) in Obsidian",
 	"main": "main.js",
 	"scripts": {
-		"dev": "sass styles.scss styles.css --no-source-map && node esbuild.config.mjs",
-		"build": "sass styles.scss styles.css --no-source-map && tsc -noEmit -skipLibCheck && node esbuild.config.mjs production",
+		"dev": "sass styles.scss styles.css --no-source-map --style=compressed && node esbuild.config.mjs",
+		"build": "sass styles.scss styles.css --no-source-map --style=compressed && tsc -noEmit -skipLibCheck && node esbuild.config.mjs production",
 		"version": "node version-bump.mjs && git add manifest.json versions.json"
 	},
 	"keywords": [],
@@ -25,9 +25,9 @@
 		"eslint-plugin-prettier": "^5.1.3",
 		"obsidian": "latest",
 		"prettier": "^3.2.5",
+		"sass": "^1.75.0",
 		"tslib": "2.4.0",
-		"typescript": "4.7.4",
-		"sass": "^1.75.0"
+		"typescript": "^5.0"
 	},
 	"dependencies": {
 		"@pierrad/ts-lsp-client": "^1.0.8",

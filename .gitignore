@@ -4,6 +4,7 @@
 # Intellij
 *.iml
 .idea
+.yarn
 
 # npm
 node_modules
@@ -20,6 +21,7 @@ data.json
 device_data.json
 conversations.json
 secure-credentials.dat
+styles.css
 
 # Exclude macOS Finder (System Explorer) View States
 .DS_Store

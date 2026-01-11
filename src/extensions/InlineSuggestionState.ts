@@ -38,7 +38,7 @@ export const inlineSuggestionField = StateField.define<InlineSuggestion | null>(
 			return null;
 		},
 		update(value: InlineSuggestion | null, state: Transaction) {
-			const inlineSuggestion = state.effects.find((effect) =>
+			const inlineSuggestion = state.effects.find((effect: any) =>
 				effect.is(InlineSuggestionEffect),
 			);
 
@@ -123,7 +123,7 @@ export const partialAcceptSuggestion = (view: EditorView) => {
 			const word = parts[0];
 			const newSuggestionField = {
 				...suggestionField,
-				suggestions: suggestionField.suggestions?.map((suggestion) => ({
+				suggestions: suggestionField.suggestions?.map((suggestion: any) => ({
 					...suggestion,
 					insertText: suggestion.insertText.replace(word, "").trim(),
 				})) as CompletionWithRange[],

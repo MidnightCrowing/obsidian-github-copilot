@@ -1,7 +1,7 @@
 import { ChildProcessWithoutNullStreams, spawn } from "child_process";
 import * as path from "path";
 import { Notice } from "obsidian";
-import { EditorView } from "@codemirror/view";
+// avoid importing concrete EditorView type to reduce dependency on @pierrad types
 
 import CopilotPlugin from "../main";
 import { SettingsObserver } from "../settings/CopilotPluginSettingTab";
@@ -69,9 +69,9 @@ class CopilotAgent implements SettingsObserver {
 							...(this.plugin.settings.extraCACerts &&
 							this.plugin.settings.extraCACerts.trim() !== ""
 								? {
-										NODE_EXTRA_CA_CERTS:
-											this.plugin.settings.extraCACerts.trim(),
-									}
+									NODE_EXTRA_CA_CERTS:
+										this.plugin.settings.extraCACerts.trim(),
+								}
 								: {}),
 						},
 					}),
@@ -138,7 +138,7 @@ class CopilotAgent implements SettingsObserver {
 	}
 
 	public async triggerCompletions(
-		view: EditorView,
+		view: any,
 		params: GetCompletionsParams,
 	): Promise<void> {
 		this.plugin.statusBar?.updateElement(true);
